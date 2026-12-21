@@ -1,27 +1,46 @@
-# A quiet breakup letter from the windowsill, photosynthesis optional.
-from dataclasses import dataclass
-from pathlib import Path
+"""Houseplant Given Up — a last-will one-liner for make.fun."""
+
+import os
+
+# This plant is done negotiating with the watering can.
+LAST_WILL_AND_TESTAMENT = (
+    "Water me or don't — I've already written my will, and the cactus "
+    "gets the windowsill and all my unresolved issues."
+)
+MIN_CHARS = 1
+MAX_CHARS = 160
+DESTINATION = "/output/entry.txt"
+HEIRS_AND_EVIDENCE = ("Water me", "will", "cactus", "windowsill")
 
 
-@dataclass(frozen=True)
-class ResignedFern:
-    farewell: str = (
-        "Tell the watering chart I loved the effort, but the windowsill "
-        "and I have agreed to see other seasons."
-    )
+class WiltingError(RuntimeError):
+    """Raised when the farewell line breaks the contest rules."""
 
-    def leave_note(self) -> None:
-        primary = Path("/output/entry.txt")
-        for candidate in (primary, Path.cwd() / "entry.txt"):
-            try:
-                candidate.parent.mkdir(parents=True, exist_ok=True)
-                candidate.write_text(self.farewell + "\n", encoding="utf-8")
-                return
-            except OSError:
-                continue
+
+def inspect_the_farewell(text: str) -> int:
+    length = len(text)
+    if not MIN_CHARS <= length <= MAX_CHARS:
+        raise WiltingError(f"Farewell is {length} chars; allowed {MIN_CHARS}-{MAX_CHARS}.")
+    for token in HEIRS_AND_EVIDENCE:
+        if token not in text:
+            raise WiltingError(f"The will forgot to mention: {token!r}")
+    if "—" not in text:
+        raise WiltingError("The dramatic pause (em dash) has gone missing.")
+    return length
+
+
+def plant_the_entry() -> tuple[str, int]:
+    # Explicit guard (not an assert) so validation survives `python3 -O`.
+    if "\n" in LAST_WILL_AND_TESTAMENT or LAST_WILL_AND_TESTAMENT != LAST_WILL_AND_TESTAMENT.strip():
+        raise WiltingError("One trimmed line only — no sprawling across the sill.")
+    count = inspect_the_farewell(LAST_WILL_AND_TESTAMENT)
+    os.makedirs(os.path.dirname(DESTINATION), exist_ok=True)
+    with open(DESTINATION, "w", encoding="utf-8") as handle:
+        handle.write(LAST_WILL_AND_TESTAMENT)
+    return LAST_WILL_AND_TESTAMENT, count
 
 
 if __name__ == "__main__":
-    fern = ResignedFern()
-    assert 1 <= len(fern.farewell) <= 160, "farewell note out of range"
-    fern.leave_note()
+    farewell, total = plant_the_entry()
+    print(farewell)
+    print(f"[{total} chars -> {DESTINATION}]")
